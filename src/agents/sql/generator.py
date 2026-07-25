@@ -1,7 +1,11 @@
+import logging
+
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from .prompts import SYSTEM_PROMPT, PromptBuilder
+
+logger = logging.getLogger(__name__)
 
 
 class SQLGenerator:
@@ -30,8 +34,7 @@ class SQLGenerator:
             ]
         )
 
-        print("Raw SQL:")
-        print(repr(response.content))
+        logger.debug("Raw SQL:\n%s", repr(response.content))
 
         sql = response.content.strip()
 
@@ -40,7 +43,6 @@ class SQLGenerator:
 
         sql = sql.strip()
 
-        print("Cleaned SQL:")
-        print(repr(sql))
+        logger.debug("Cleaned SQL:\n%s", repr(sql))
 
         return sql
