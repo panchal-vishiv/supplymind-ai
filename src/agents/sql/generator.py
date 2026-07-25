@@ -30,14 +30,17 @@ class SQLGenerator:
             ]
         )
 
+        print("Raw SQL:")
         print(repr(response.content))
 
         sql = response.content.strip()
 
-        sql = (
-            sql.replace("```sql", "")
-            .replace("```", "")
-            .strip()
-        )
+        for fence in ("```sql", "```SQL", "```"):
+            sql = sql.replace(fence, "")
+
+        sql = sql.strip()
+
+        print("Cleaned SQL:")
+        print(repr(sql))
 
         return sql

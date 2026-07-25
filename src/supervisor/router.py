@@ -6,7 +6,7 @@ from .prompts import SYSTEM_PROMPT
 
 class SupervisorRouter:
     """
-    Uses the LLM to decide which agent should handle a user query.
+    Uses the LLM to decide which workflow should handle a user query.
     """
 
     def __init__(self):
@@ -22,7 +22,16 @@ class SupervisorRouter:
 
         decision = response.content.strip().lower()
 
-        if decision not in ("sql", "rag"):
+        print(f"[LLM Decision] {decision}")
+
+        valid_routes = {
+            "sql",
+            "rag",
+            "analytics_report",
+        }
+
+        if decision not in valid_routes:
+            print(f"[Warning] Unknown route: {decision}. Falling back to rag.")
             return "rag"
 
         return decision

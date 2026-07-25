@@ -19,7 +19,7 @@ class LLMClient:
                 base_url=settings.OPENROUTER_BASE_URL,
                 model=settings.OPENROUTER_MODEL,
                 temperature=settings.AGENT_TEMPERATURE,
-                max_tokens=100,
+                max_tokens=1500,
                 timeout=settings.AGENT_TIMEOUT,
             )
 

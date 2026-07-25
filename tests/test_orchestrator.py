@@ -2,19 +2,20 @@ from src.supervisor.orchestrator import Orchestrator
 
 orchestrator = Orchestrator()
 
-queries = [
-    "What is supply chain management?",
+questions = [
+    "Show top 5 selling products",
     "Explain EOQ",
-    "Show top 5 products",
-    "List delayed shipments",
+    "Generate a sales report",
+    "Analyze inventory performance",
+    "Supplier performance report",
+    "Executive summary of delayed shipments",
 ]
 
-for query in queries:
+for question in questions:
     print("=" * 80)
-    print(query)
-    print("=" * 80)
+    print(f"Question: {question}\n")
 
-    response = orchestrator.run(query)
+    response = orchestrator.run(question)
 
     print(response)
     print()
