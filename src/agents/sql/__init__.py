@@ -1,5 +1,3 @@
-from .agent import SQLAgent
+from .schema import SchemaLoader
 
-__all__ = [
-    "SQLAgent",
-]
+__all__ = ["SchemaLoader"]

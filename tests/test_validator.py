@@ -1,29 +1,15 @@
-from src.data.ingestion.loader import DataLoader
-from src.data.ingestion.transformer import DataTransformer
-from src.data.ingestion.generator import DataGenerator
-from src.data.ingestion.validator import DataValidator
+from src.agents.sql.validator import SQLValidator
 
-loader = DataLoader()
+queries = [
+    "SELECT * FROM orders LIMIT 5",
+    "WITH sales AS (SELECT * FROM orders) SELECT * FROM sales",
+    "DELETE FROM orders",
+    "DROP TABLE inventory",
+    "SELECT * FROM orders; DROP TABLE orders",
+]
 
-df = loader.load_orders()
-
-orders = DataTransformer.transform_orders(df)
-
-orders = DataValidator.validate_orders(orders)
-
-shipments = DataValidator.validate_shipments(
-    DataGenerator.generate_shipments(orders)
-)
-
-inventory = DataValidator.validate_inventory(
-    DataGenerator.generate_inventory(orders)
-)
-
-transactions = DataValidator.validate_transactions(
-    DataGenerator.generate_financial_transactions(orders)
-)
-
-print(len(orders))
-print(len(shipments))
-print(len(inventory))
-print(len(transactions))
+for query in queries:
+    valid, message = SQLValidator.validate(query)
+    print(f"\nQuery: {query}")
+    print(f"Valid: {valid}")
+    print(f"Message: {message}")
