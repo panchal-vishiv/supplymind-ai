@@ -1,0 +1,44 @@
+# Core AI/ML
+openai<2.0.0,>=1.0.0
+langgraph
+langchain
+langchain-openai
+pydantic>=2.0.0
+tiktoken
+email-validator
+
+pandas
+numpy
+openpyxl
+scikit-learn
+prophet
+
+# Storage
+sqlalchemy>=2.0.0
+alembic
+chromadb 
+psycopg2-binary
+
+
+# API & Web
+fastapi
+uvicorn[standard]
+httpx
+python-multipart
+aiofiles
+
+# Observability
+# opik
+python-dotenv
+
+# Scheduling
+celery
+redis
+apscheduler
+
+# Development
+nbformat
+pytest
+pytest-asyncio
+black
+ruff
