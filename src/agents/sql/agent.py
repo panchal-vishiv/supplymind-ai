@@ -24,9 +24,20 @@ class SQLAgent:
             question=question,
             schema=schema,
         )
+        
+        if sql.strip() == "SCHEMA_ERROR":
+            return {
+                "success": False,
+                "error": (
+                    "The requested information cannot be answered "
+                    "using the current database schema."
+                ),
+                "sql": None,
+                "results": [],
+            }
 
         valid, message = SQLValidator.validate(sql)
-
+        
         if not valid:
             return {
                 "success": False,

@@ -1,10 +1,5 @@
-"""Supervisor agent module"""
+"""Supervisor module."""
 
-from .orchestrator import SupervisorAgent, AgentSelection, TaskPlan, ExecutiveSummary
+from .orchestrator import Orchestrator
 
-__all__ = [
-    "SupervisorAgent",
-    "AgentSelection",
-    "TaskPlan",
-    "ExecutiveSummary"
-]
+__all__ = ["Orchestrator"]

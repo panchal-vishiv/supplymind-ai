@@ -1,9 +1,5 @@
-from src.agents.sql.schema import SchemaLoader
+from src.agents.sql.context import ContextBuilder
 
-loader = SchemaLoader()
+context = ContextBuilder()
 
-print(loader.get_tables())
-
-print("=" * 80)
-
-print(loader.get_schema_text())
+print(context.build())

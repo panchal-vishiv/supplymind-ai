@@ -1,19 +1,16 @@
-from src.data.ingestion.loader import DataLoader
-from src.data.ingestion.transformer import DataTransformer
-from src.data.ingestion.generator import DataGenerator
+from src.agents.rag.retriever import RAGRetriever
+from src.agents.rag.generator import RAGGenerator
 
-loader = DataLoader()
+question = "What is supply chain management?"
 
-df = loader.load_orders()
+retriever = RAGRetriever()
+generator = RAGGenerator()
 
-orders = DataTransformer.transform_orders(df)
+documents = retriever.retrieve(question)
 
-shipments = DataGenerator.generate_shipments(orders)
-inventory = DataGenerator.generate_inventory(orders)
-transactions = DataGenerator.generate_financial_transactions(orders)
+answer = generator.generate(
+    question=question,
+    documents=documents,
+)
 
-print("Orders:", len(orders))
-print("Shipments:", len(shipments))
-print("Inventory:", len(inventory))
-print("Transactions:", len(transactions))
-print("Inventory (first 5):", inventory[:5])
+print(answer)
