@@ -1,10 +1,12 @@
 from langgraph.graph import StateGraph, END
 
 from src.graph.state import GraphState
+
 from src.graph.nodes import (
     supervisor_node,
+    sql_generation_node,
     approval_node,
-    sql_node,
+    sql_execution_node,
     rag_node,
     analytics_node,
     report_node,
@@ -12,8 +14,9 @@ from src.graph.nodes import (
 
 from src.graph.router import (
     route_after_supervisor,
+    route_after_sql_generation,
     route_after_approval,
-    route_after_sql,
+    route_after_sql_execution,
 )
 
 
@@ -27,8 +30,9 @@ class SupplyMindGraph:
         # --------------------------------------------------
 
         workflow.add_node("supervisor", supervisor_node)
+        workflow.add_node("sql_generation", sql_generation_node)
         workflow.add_node("approval", approval_node)
-        workflow.add_node("sql", sql_node)
+        workflow.add_node("sql_execution", sql_execution_node)
         workflow.add_node("rag", rag_node)
         workflow.add_node("analytics", analytics_node)
         workflow.add_node("report", report_node)
@@ -47,32 +51,45 @@ class SupplyMindGraph:
             "supervisor",
             route_after_supervisor,
             {
-                "sql": "approval",
+                "sql": "sql_generation",
+                "analytics": "sql_generation",
                 "rag": "rag",
-                "analytics_report": "approval",
             },
         )
 
         # --------------------------------------------------
-        # Human Approval Routing
+        # SQL Generation
+        # --------------------------------------------------
+
+        workflow.add_conditional_edges(
+            "sql_generation",
+            route_after_sql_generation,
+            {
+                "approval": "approval",
+                "end": END,
+            },
+        )
+
+        # --------------------------------------------------
+        # Human Approval
         # --------------------------------------------------
 
         workflow.add_conditional_edges(
             "approval",
             route_after_approval,
             {
-                "approved": "sql",
-                "rejected": END,
+                "execute": "sql_execution",
+                "end": END,
             },
         )
 
         # --------------------------------------------------
-        # SQL Routing
+        # SQL Execution
         # --------------------------------------------------
 
         workflow.add_conditional_edges(
-            "sql",
-            route_after_sql,
+            "sql_execution",
+            route_after_sql_execution,
             {
                 "analytics": "analytics",
                 "end": END,
@@ -80,7 +97,7 @@ class SupplyMindGraph:
         )
 
         # --------------------------------------------------
-        # Analytics -> Report
+        # Analytics → Report
         # --------------------------------------------------
 
         workflow.add_edge("analytics", "report")

@@ -20,30 +20,39 @@ class Orchestrator:
 
         route = state["route"]
 
+        response = {
+            "success": True,
+            "agent": route,
+        }
+
         if route == "sql":
-            return {
-                "success": True,
-                "agent": "sql",
-                "sql": state["sql"],
-                "results": state["results"],
-                "row_count": state["row_count"],
-            }
+            response.update(
+                {
+                    "sql": state["sql"],
+                    "results": state["results"],
+                    "row_count": state["row_count"],
+                }
+            )
 
         elif route == "rag":
-            return {
-                "success": True,
-                "agent": "rag",
-                "answer": state["answer"],
-            }
+            response.update(
+                {
+                    "answer": state["answer"],
+                }
+            )
 
         elif route == "analytics_report":
+            response.update(
+                {
+                    "agent": "report",
+                    "report": state["report"],
+                }
+            )
+
+        else:
             return {
-                "success": True,
-                "agent": "report",
-                "report": state["report"],
+                "success": False,
+                "error": f"Unknown route: {route}",
             }
 
-        return {
-            "success": False,
-            "error": f"Unknown route: {route}",
-        }
+        return response

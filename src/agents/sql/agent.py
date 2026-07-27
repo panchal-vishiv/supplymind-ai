@@ -15,34 +15,46 @@ class SQLAgent:
         self.generator = SQLGenerator(llm)
 
     def run(self, question: str) -> dict:
+        """
+        Generate and validate SQL from a natural language question.
+        """
 
-        schema = self.context_builder.build()
+        try:
+            schema = self.context_builder.build()
 
-        sql = self.generator.generate(
-            question=question,
-            schema=schema,
-        )
+            sql = self.generator.generate(
+                question=question,
+                schema=schema,
+            )
 
-        if not sql or sql == "SCHEMA_ERROR":
+            if not sql or sql == "SCHEMA_ERROR":
+                return {
+                    "success": False,
+                    "sql": None,
+                    "error": (
+                        "The requested information cannot be answered "
+                        "using the current database schema."
+                    ),
+                }
+
+            valid, message = SQLValidator.validate(sql)
+
+            if not valid:
+                return {
+                    "success": False,
+                    "sql": sql,
+                    "error": message,
+                }
+
             return {
-                "success": False,
-                "error": (
-                    "The requested information cannot be answered "
-                    "using the current database schema."
-                ),
-                "sql": None,
-            }
-
-        valid, message = SQLValidator.validate(sql)
-
-        if not valid:
-            return {
-                "success": False,
-                "error": message,
+                "success": True,
                 "sql": sql,
+                "error": None,
             }
 
-        return {
-            "success": True,
-            "sql": sql,
-        }
+        except Exception as e:
+            return {
+                "success": False,
+                "sql": None,
+                "error": str(e),
+            }

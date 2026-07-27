@@ -12,17 +12,10 @@ from src.agents.report.agent import ReportAgent
 
 
 # -------------------------------------------------------------------
-# Agent Instances
+# Router
 # -------------------------------------------------------------------
 
 router = SupervisorRouter()
-
-sql_agent = SQLAgent(llm)
-sql_executor = SQLExecutor()
-
-rag_agent = RAGAgent()
-analytics_agent = AnalyticsAgent()
-report_agent = ReportAgent()
 
 
 # -------------------------------------------------------------------
@@ -34,11 +27,16 @@ def supervisor_node(state: GraphState) -> GraphState:
     Decide which workflow should handle the user's question.
     """
 
-    route = router.route(state["question"])
+    try:
+        route = router.route(state["question"])
 
-    state["route"] = route
-    state["success"] = True
-    state["error"] = None
+        state["route"] = route
+        state["success"] = True
+        state["error"] = None
+
+    except Exception as e:
+        state["success"] = False
+        state["error"] = str(e)
 
     return state
 
@@ -52,17 +50,24 @@ def sql_generation_node(state: GraphState) -> GraphState:
     Generate SQL from the user's question.
     """
 
-    response = sql_agent.run(state["question"])
+    try:
+        sql_agent = SQLAgent(llm)
 
-    if not response["success"]:
+        response = sql_agent.run(state["question"])
+
+        if not response["success"]:
+            state["success"] = False
+            state["error"] = response["error"]
+            return state
+
+        state["sql"] = response["sql"]
+
+        state["success"] = True
+        state["error"] = None
+
+    except Exception as e:
         state["success"] = False
-        state["error"] = response["error"]
-        return state
-
-    state["sql"] = response["sql"]
-
-    state["success"] = True
-    state["error"] = None
+        state["error"] = str(e)
 
     return state
 
@@ -88,6 +93,14 @@ def approval_node(state: GraphState) -> GraphState:
 
     state["approval"] = choice in ("y", "yes")
 
+    if not state["approval"]:
+        state["success"] = False
+        state["error"] = "SQL execution rejected by user."
+        return state
+
+    state["success"] = True
+    state["error"] = None
+
     return state
 
 
@@ -97,10 +110,12 @@ def approval_node(state: GraphState) -> GraphState:
 
 def sql_execution_node(state: GraphState) -> GraphState:
     """
-    Execute the generated SQL.
+    Execute the approved SQL.
     """
 
     try:
+        sql_executor = SQLExecutor()
+
         results = sql_executor.execute(state["sql"])
 
         state["results"] = results
@@ -110,7 +125,6 @@ def sql_execution_node(state: GraphState) -> GraphState:
         state["error"] = None
 
     except Exception as e:
-
         state["success"] = False
         state["error"] = str(e)
 
@@ -126,17 +140,24 @@ def rag_node(state: GraphState) -> GraphState:
     Execute the RAG Agent.
     """
 
-    response = rag_agent.run(state["question"])
+    try:
+        rag_agent = RAGAgent()
 
-    if not response["success"]:
+        response = rag_agent.run(state["question"])
+
+        if not response["success"]:
+            state["success"] = False
+            state["error"] = response["error"]
+            return state
+
+        state["answer"] = response["answer"]
+
+        state["success"] = True
+        state["error"] = None
+
+    except Exception as e:
         state["success"] = False
-        state["error"] = response["error"]
-        return state
-
-    state["answer"] = response["answer"]
-
-    state["success"] = True
-    state["error"] = None
+        state["error"] = str(e)
 
     return state
 
@@ -150,22 +171,29 @@ def analytics_node(state: GraphState) -> GraphState:
     Execute the Analytics Agent.
     """
 
-    response = analytics_agent.run(
-        question=state["question"],
-        sql=state["sql"],
-        results=state["results"],
-        row_count=state["row_count"],
-    )
+    try:
+        analytics_agent = AnalyticsAgent()
 
-    if not response["success"]:
+        response = analytics_agent.run(
+            question=state["question"],
+            sql=state["sql"],
+            results=state["results"],
+            row_count=state["row_count"],
+        )
+
+        if not response["success"]:
+            state["success"] = False
+            state["error"] = response["error"]
+            return state
+
+        state["analysis"] = response["analysis"]
+
+        state["success"] = True
+        state["error"] = None
+
+    except Exception as e:
         state["success"] = False
-        state["error"] = response["error"]
-        return state
-
-    state["analysis"] = response["analysis"]
-
-    state["success"] = True
-    state["error"] = None
+        state["error"] = str(e)
 
     return state
 
@@ -179,21 +207,28 @@ def report_node(state: GraphState) -> GraphState:
     Execute the Report Agent.
     """
 
-    response = report_agent.run(
-        question=state["question"],
-        sql=state["sql"],
-        results=state["analysis"],
-        row_count=state["row_count"],
-    )
+    try:
+        report_agent = ReportAgent()
 
-    if not response["success"]:
+        response = report_agent.run(
+            question=state["question"],
+            sql=state["sql"],
+            results=state["analysis"],
+            row_count=state["row_count"],
+        )
+
+        if not response["success"]:
+            state["success"] = False
+            state["error"] = response["error"]
+            return state
+
+        state["report"] = response["report"]
+
+        state["success"] = True
+        state["error"] = None
+
+    except Exception as e:
         state["success"] = False
-        state["error"] = response["error"]
-        return state
-
-    state["report"] = response["report"]
-
-    state["success"] = True
-    state["error"] = None
+        state["error"] = str(e)
 
     return state

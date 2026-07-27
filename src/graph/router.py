@@ -1,34 +1,69 @@
 from src.graph.state import GraphState
 
 
+# -------------------------------------------------------------------
+# After Supervisor
+# -------------------------------------------------------------------
+
 def route_after_supervisor(state: GraphState) -> str:
-    route = state.get("route")
+    """
+    Route after the Supervisor Agent.
+    """
+
+    route = state["route"]
 
     if route == "sql":
         return "sql"
 
-    if route == "rag":
-        return "rag"
-
     if route == "analytics_report":
-        return "analytics_report"
+        return "analytics"
 
     return "rag"
 
 
-def route_after_sql(state: GraphState) -> str:
+# -------------------------------------------------------------------
+# After SQL Generation
+# -------------------------------------------------------------------
+
+def route_after_sql_generation(state: GraphState) -> str:
     """
-    Decide whether to continue after SQL execution.
+    Continue only if SQL generation succeeded.
     """
 
     if state["success"]:
-        return "analytics"
+        return "approval"
 
     return "end"
 
 
-def route_after_approval(state: GraphState) -> str:
-    if state["approval"]:
-        return "approved"
+# -------------------------------------------------------------------
+# After Human Approval
+# -------------------------------------------------------------------
 
-    return "rejected"
+def route_after_approval(state: GraphState) -> str:
+    """
+    Continue only if the user approved execution.
+    """
+
+    if state["approval"]:
+        return "execute"
+
+    return "end"
+
+
+# -------------------------------------------------------------------
+# After SQL Execution
+# -------------------------------------------------------------------
+
+def route_after_sql_execution(state: GraphState) -> str:
+    """
+    Decide what happens after SQL execution.
+    """
+
+    if not state["success"]:
+        return "end"
+
+    if state["route"] == "analytics_report":
+        return "analytics"
+
+    return "end"

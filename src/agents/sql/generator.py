@@ -22,27 +22,41 @@ class SQLGenerator:
         schema: str,
     ) -> str:
 
-        prompt = PromptBuilder.build(
-            schema=schema,
-            question=question,
-        )
+        try:
+            prompt = PromptBuilder.build(
+                schema=schema,
+                question=question,
+            )
 
-        response = self.llm.invoke(
-            [
-                SystemMessage(content=SYSTEM_PROMPT),
-                HumanMessage(content=prompt),
-            ]
-        )
+            logger.debug("SQL Prompt:\n%s", prompt)
 
-        logger.debug("Raw SQL:\n%s", repr(response.content))
+            response = self.llm.invoke(
+                [
+                    SystemMessage(content=SYSTEM_PROMPT),
+                    HumanMessage(content=prompt),
+                ]
+            )
 
-        sql = response.content.strip()
+            logger.debug("Raw SQL:\n%s", response.content)
 
-        for fence in ("```sql", "```SQL", "```"):
-            sql = sql.replace(fence, "")
+            sql = response.content.strip()
 
-        sql = sql.strip()
+            if sql.startswith("```sql"):
+                sql = sql[6:]
+            elif sql.startswith("```SQL"):
+                sql = sql[6:]
+            elif sql.startswith("```"):
+                sql = sql[3:]
 
-        logger.debug("Cleaned SQL:\n%s", repr(sql))
+            if sql.endswith("```"):
+                sql = sql[:-3]
 
-        return sql
+            sql = sql.strip()
+
+            logger.debug("Generated SQL:\n%s", sql)
+
+            return sql
+
+        except Exception:
+            logger.exception("SQL generation failed.")
+            raise

@@ -6,13 +6,26 @@ from .prompts import SYSTEM_PROMPT
 
 class SupervisorRouter:
     """
-    Uses the LLM to decide which workflow should handle a user query.
+    Uses an LLM to determine which workflow should handle a user query.
     """
+
+    VALID_ROUTES = {
+        "sql",
+        "rag",
+        "analytics_report",
+    }
 
     def __init__(self):
         self.llm = llm
 
     def route(self, query: str) -> str:
+        """
+        Returns one of:
+            sql
+            rag
+            analytics_report
+        """
+
         response = self.llm.invoke(
             [
                 SystemMessage(content=SYSTEM_PROMPT),
@@ -24,14 +37,10 @@ class SupervisorRouter:
 
         print(f"[LLM Decision] {decision}")
 
-        valid_routes = {
-            "sql",
-            "rag",
-            "analytics_report",
-        }
-
-        if decision not in valid_routes:
-            print(f"[Warning] Unknown route: {decision}. Falling back to rag.")
+        if decision not in self.VALID_ROUTES:
+            print(
+                f"[Warning] Unknown route '{decision}'. Falling back to 'rag'."
+            )
             return "rag"
 
         return decision

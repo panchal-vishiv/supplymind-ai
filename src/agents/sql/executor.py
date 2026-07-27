@@ -17,6 +17,9 @@ class SQLExecutor:
         Execute a validated SQL query.
         """
 
+        if not query:
+            raise ValueError("SQL query cannot be empty.")
+
         try:
             with self.db.engine.connect() as conn:
 
@@ -26,3 +29,6 @@ class SQLExecutor:
 
         except SQLAlchemyError as e:
             raise RuntimeError(f"Database execution failed: {e}") from e
+
+        except Exception as e:
+            raise RuntimeError(f"Unexpected database error: {e}") from e
