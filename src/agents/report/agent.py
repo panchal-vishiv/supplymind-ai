@@ -1,3 +1,5 @@
+import json
+
 from src.llm.client import llm
 from src.agents.report.prompts import SYSTEM_PROMPT, USER_PROMPT
 
@@ -14,7 +16,7 @@ class ReportAgent:
         row_count: int,
     ) -> dict:
         """
-        Generate an executive report from SQL query results.
+        Generate a structured executive report.
         """
 
         prompt = USER_PROMPT.format(
@@ -32,10 +34,12 @@ class ReportAgent:
         try:
             response = self.llm.invoke(messages)
 
+            report = json.loads(response.content)
+
             return {
                 "success": True,
                 "agent": "report",
-                "report": response.content.strip(),
+                "report": report,
             }
 
         except Exception as e:
