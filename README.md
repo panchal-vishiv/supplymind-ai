@@ -8,7 +8,7 @@ The platform uses LangGraph to orchestrate multiple AI agents and includes a hum
 
 * Natural language to SQL generation
 * Dynamic PostgreSQL schema understanding
-* Human approval before SQL execution
+* Human approval before SQL execution (enter `y` or `n` in the terminal running the server)
 * Secure SQL validation and execution
 * Retrieval Augmented Generation using FAISS
 * AI powered business analytics
