@@ -1,0 +1,16 @@
+services:
+  supplymind:
+    build:
+      context: .
+      args:
+        INSTALL_RAG: ${INSTALL_RAG:-false}
+    command: ["python","-m","uvicorn","supplymind.${APP_MODULE:-preview}:app","--host","0.0.0.0","--port","8000"]
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    volumes:
+      - state:/app/.runtime
+volumes:
+  state:

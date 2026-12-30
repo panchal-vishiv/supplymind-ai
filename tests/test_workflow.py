@@ -1,17 +1,8 @@
-from src.graph.workflow import SupplyMindGraph
+from langgraph.graph import END
 
-graph = SupplyMindGraph()
+from supplymind.graph.router import after_execution
 
-questions = [
-    "Show top 5 selling products",
-    "Explain EOQ",
-    "Generate a sales report",
-]
 
-for question in questions:
-    print("=" * 80)
-    print("Question:", question)
-
-    response = graph.run(question)
-
-    print(response)
+def test_only_reports_continue():
+    assert after_execution({"route": "sql"}) == END
+    assert after_execution({"route": "analytics_report"}) == "analyze"

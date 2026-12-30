@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SupplyMind · Operations</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="vendor/katex.min.css" />
+    <script src="vendor/purify.min.js"></script>
+    <script src="vendor/katex.min.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg
+          width="32"
+          height="34"
+          viewBox="0 0 32 34"
+          fill="none"
+          stroke="#74e0bc"
+          stroke-width="3"
+        >
+          <path
+            d="M2 10L16 3L30 10L16 17Z M2 17L16 24L30 17 M2 24L16 31L30 24"
+          /></svg
+        >SupplyMind
+      </div>
+      <nav>
+        <a href="#overview"
+          ><svg viewBox="0 0 24 24">
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+          >Dashboard</a
+        >
+        <a href="#copilot"
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M10 3Q10 12 1 12Q10 12 10 21Q10 12 19 12Q10 12 10 3ZM19 2v6m-3-3h6"
+            /></svg
+          >AI Copilot</a
+        >
+        <a href="#library"
+          ><svg viewBox="0 0 24 24">
+            <path d="M3 4h5v16H3zM11 4v16m3-15 5-1 3 15-5 1z" /></svg
+          >Knowledge base</a
+        >
+        <a href="#evaluation"
+          ><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg
+          >Evaluation</a
+        >
+      </nav>
+      <a class="docs" href="/docs">API documentation ↗</a>
+    </aside>
+    <main>
+      <header>
+        <span>Workspace &nbsp; / &nbsp; <strong id="crumb"></strong></span
+        ><span id="source">Connecting…</span>
+      </header>
+      <section id="overview">
+        <div class="title">
+          <h1>Sales overview</h1>
+          <a class="action" href="#copilot">✧ &nbsp; Ask Copilot</a>
+        </div>
+        <div id="stats">Loading order data…</div>
+        <div class="grid">
+          <article>
+            <div class="title">
+              <h2>Monthly revenue</h2>
+              <select aria-label="Months" id="months">
+                <option value="12">Last 12 months</option>
+                <option value="6">Last 6 months</option>
+              </select>
+            </div>
+            <p id="range"></p>
+            <div id="trend"></div>
+          </article>
+          <article>
+            <h2>Top categories</h2>
+            <p>All-time revenue</p>
+            <div id="bars"></div>
+          </article>
+        </div>
+        <article class="ask">
+          <small>AI COPILOT</small>
+          <h2>What would you like to explore?</h2>
+          <div id="ideas"></div>
+        </article>
+      </section>
+      <section id="copilot" hidden>
+        <h1>AI Copilot</h1>
+        <p>
+          Ask about orders, request an executive report or search your
+          documents. Conversations are saved in this browser. Up to three recent
+          turns are shared with the model for follow-ups.
+        </p>
+        <div class="threads">
+          <select aria-label="Conversation" id="threads"></select
+          ><button id="fresh">+ New chat</button
+          ><button id="remove">Delete chat</button>
+        </div>
+        <p id="storage" role="status"></p>
+        <div id="history" aria-live="polite"></div>
+        <form id="chat">
+          <textarea
+            maxlength="1500"
+            required
+            placeholder="Ask a supply chain question…"
+            aria-label="Question"
+          ></textarea
+          ><button>Send ↑</button>
+        </form>
+        <p>
+          Review generated SQL before it runs. Up to 100 rows are returned.
+          Reports may use a limited sample.
+        </p>
+      </section>
+      <section id="library" hidden>
+        <h1>Knowledge base</h1>
+        <p>
+          Upload text PDFs up to 10 MB. The next document question rebuilds the
+          search index.
+        </p>
+        <form id="upload">
+          <input type="file" accept=".pdf" required aria-label="PDF" /><button>
+            Upload PDF
+          </button>
+        </form>
+        <p role="status" id="notice"></p>
+        <article id="files"></article>
+      </section>
+      <section hidden id="evaluation">
+        <div class="title">
+          <h1>Evaluation</h1>
+          <button id="refresh">Refresh</button>
+        </div>
+        <p>
+          Last 200 workflow steps since startup. Time spent waiting for approval
+          is excluded.
+        </p>
+        <div id="measure" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>

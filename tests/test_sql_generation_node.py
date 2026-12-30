@@ -1,19 +1,8 @@
-from src.graph.nodes import sql_generation_node
+from langgraph.graph import END
 
-state = {
-    "question": "Show top 5 selling products",
-    "route": "sql",
-    "approval": None,
-    "sql": None,
-    "results": None,
-    "row_count": 0,
-    "analysis": None,
-    "report": None,
-    "answer": None,
-    "success": True,
-    "error": None,
-}
+from supplymind.graph.router import after_sql
 
-result = sql_generation_node(state)
 
-print(result)
+def test_repair_budget():
+    assert after_sql({"error": "invalid", "attempts": 1}, "approve") == "generate"
+    assert after_sql({"error": "invalid", "attempts": 2}, "approve") == END

@@ -1,26 +1,11 @@
-from src.graph.nodes import approval_node
+import pytest
 
-state = {
-    "question": "Show top 5 selling products",
-    "route": "sql",
-    "approval": None,
-    "sql": """
-SELECT product_id,
-       SUM(quantity) AS total_quantity_sold
-FROM orders
-GROUP BY product_id
-ORDER BY total_quantity_sold DESC
-LIMIT 5;
-""",
-    "results": None,
-    "row_count": 0,
-    "analysis": None,
-    "report": None,
-    "answer": None,
-    "success": True,
-    "error": None,
-}
+from supplymind.graph.nodes import Nodes
 
-result = approval_node(state)
 
-print(result)
+@pytest.mark.parametrize("choice", [False, True])
+def test_decision(monkeypatch, choice):
+    monkeypatch.setattr("supplymind.graph.nodes.interrupt", lambda preview: choice)
+    assert (
+        Nodes(None, None).approve({"sql": "query", "attempts": 1})["approved"] is choice
+    )

@@ -1,21 +1,9 @@
-from src.supervisor.orchestrator import Orchestrator
+import pytest
+from langgraph.checkpoint.memory import InMemorySaver
 
-orchestrator = Orchestrator()
+from supplymind.supervisor.orchestrator import Orchestrator, StaleApproval
 
-questions = [
-    "Show top 5 selling products",
-    "Explain EOQ",
-    "Generate a sales report",
-    "Analyze inventory performance",
-    "Supplier performance report",
-    "Executive summary of delayed shipments",
-]
 
-for question in questions:
-    print("=" * 80)
-    print(f"Question: {question}\n")
-
-    response = orchestrator.run(question)
-
-    print(response)
-    print()
+def test_unknown_run():
+    with pytest.raises(StaleApproval):
+        Orchestrator(None, None, InMemorySaver()).resume("missing", "missing", True)

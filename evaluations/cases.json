@@ -1,0 +1,18 @@
+{
+  "sql": [
+    ["Count distinct orders", "SELECT COUNT(DISTINCT order_id) FROM orders"],
+    ["How many units were sold?", "SELECT SUM(quantity) FROM orders"],
+    ["What was total profit?", "SELECT SUM(profit) FROM orders"],
+    ["Total revenue across all orders", "SELECT SUM(sale_price) FROM orders"],
+    ["Count distinct categories", "SELECT COUNT(DISTINCT category) FROM orders"],
+    ["Show the top 3 categories and total units sold, highest units first", "SELECT category,SUM(quantity) FROM orders GROUP BY category ORDER BY 2 DESC LIMIT 3"],
+    ["Show the five regions with highest total profit and their profits in descending order", "SELECT region,SUM(profit) FROM orders GROUP BY region ORDER BY 2 DESC LIMIT 5"],
+    ["What was the largest quantity in one order line?", "SELECT MAX(quantity) FROM orders"]
+  ],
+  "rag": [
+    ["What is the economic order quantity?", "EOQ balances ordering and inventory holding costs to minimize their sum."],
+    ["Why keep safety stock?", "Safety stock buffers unexpected demand and variability in replenishment lead times."],
+    ["What is cross docking?", "Goods are transferred from inbound shipments to outbound shipments with little or no storage."],
+    ["What does Little's law state?", "Average inventory in a stable system equals throughput times average flow time."]
+  ]
+}
