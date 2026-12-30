@@ -4,6 +4,21 @@
 
 SupplyMind AI lets analysts ask questions about sales, search supply chain documents and generate executive reports in natural language. A LangGraph supervisor routes each request to the appropriate workflow behind a FastAPI dashboard.
 
+![Sales dashboard with monthly revenue, order totals and top categories](docs/screenshots/dashboard.png)
+
+<details>
+<summary>View SQL approval and evaluation screenshots</summary>
+
+**SQL approval** — Review the proposed query before running it.
+
+![Copilot showing the SQL for the five highest-revenue products and approval controls](docs/screenshots/approval.png)
+
+**Local demo evaluation** — The scores below cover preset routing and keyword search. Live model checks are listed as “Not run”.
+
+![Evaluation dashboard with workflow latency and local benchmark scores](docs/screenshots/evaluation.png)
+
+</details>
+
 ## Key features
 
 - **Text-to-SQL** generates and validates read-only queries. The SQL agent can attempt one correction if a query fails.
